@@ -3,6 +3,11 @@
  *
  * Returns synchronous commands from the editor store's current state.
  * Each command opens the selected VC for editing.
+ *
+ * `commands()` is called during the palette render, so a store failure can't be
+ * allowed to propagate (it would take out the whole palette). It degrades to an
+ * empty list, but the failure is logged — an empty "Open Visual Component"
+ * scope is otherwise indistinguishable from a site with no Visual Components.
  */
 
 import type { Scope, Command } from '../types'
@@ -34,7 +39,8 @@ function getVCCommands(): Command[] {
         store.getState().setActiveDocument({ kind: 'visualComponent', vcId: vc.id })
       },
     }))
-  } catch {
+  } catch (err) {
+    console.error('[spotlight:visualComponents] listing Visual Components failed:', err)
     return []
   }
 }

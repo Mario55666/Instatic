@@ -34,12 +34,8 @@ export function getAccountCommands(): Command[] {
       destructive: true,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          await logoutCms()
-          window.location.assign('/admin')
-        } catch (err) {
-          console.error('[spotlight] sign out failed:', err)
-        }
+        await logoutCms()
+        window.location.assign('/admin')
       },
     },
   ]

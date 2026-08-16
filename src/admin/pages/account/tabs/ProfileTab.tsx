@@ -17,11 +17,10 @@ import {
   type CmsCurrentUser,
 } from '@core/persistence'
 import { useAdminSessionSetter } from '@admin/sessionContext'
-import { useStepUp } from '@admin/shared/StepUp'
+import { isStepUpCancelled, useStepUp } from '@admin/shared/StepUp'
 import { UserAvatar } from '@admin/shared/UserAvatar'
 import styles from '../AccountPage.module.css'
 import { getErrorMessage } from '@core/utils/errorMessage'
-import { isStepUpCancelled } from './securityErrors'
 
 interface ProfileTabProps {
   user: CmsCurrentUser

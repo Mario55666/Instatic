@@ -26,12 +26,8 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().toggleLeftSidebarPanel('explorer')
-        } catch (err) {
-          console.error('[spotlight] toggleLeftSidebarPanel explorer failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().toggleLeftSidebarPanel('explorer')
       },
     },
 
@@ -47,14 +43,10 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          store.setExplorerPanelTab('layers')
-          store.setExplorerPanelOpen(true)
-        } catch (err) {
-          console.error('[spotlight] show layers failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        store.setExplorerPanelTab('layers')
+        store.setExplorerPanelOpen(true)
       },
     },
 
@@ -70,14 +62,10 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          store.setExplorerPanelTab('site')
-          store.setExplorerPanelOpen(true)
-        } catch (err) {
-          console.error('[spotlight] show site failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        store.setExplorerPanelTab('site')
+        store.setExplorerPanelOpen(true)
       },
     },
 
@@ -93,14 +81,10 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          store.setExplorerPanelTab('code')
-          store.setExplorerPanelOpen(true)
-        } catch (err) {
-          console.error('[spotlight] show code failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        store.setExplorerPanelTab('code')
+        store.setExplorerPanelOpen(true)
       },
     },
 
@@ -116,12 +100,8 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().toggleLeftSidebarPanel('selectors')
-        } catch (err) {
-          console.error('[spotlight] toggleLeftSidebarPanel selectors failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().toggleLeftSidebarPanel('selectors')
       },
     },
 
@@ -137,12 +117,8 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().toggleLeftSidebarPanel('framework')
-        } catch (err) {
-          console.error('[spotlight] toggleLeftSidebarPanel framework failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().toggleLeftSidebarPanel('framework')
       },
     },
 
@@ -158,14 +134,10 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          store.setExplorerPanelTab('media')
-          store.setExplorerPanelOpen(true)
-        } catch (err) {
-          console.error('[spotlight] show media failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        store.setExplorerPanelTab('media')
+        store.setExplorerPanelOpen(true)
       },
     },
 
@@ -181,12 +153,8 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().toggleLeftSidebarPanel('dependencies')
-        } catch (err) {
-          console.error('[spotlight] toggleLeftSidebarPanel dependencies failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().toggleLeftSidebarPanel('dependencies')
       },
     },
 
@@ -202,12 +170,8 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().toggleLeftSidebarPanel('agent')
-        } catch (err) {
-          console.error('[spotlight] toggleLeftSidebarPanel agent failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().toggleLeftSidebarPanel('agent')
       },
     },
 
@@ -223,12 +187,8 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().togglePropertiesPanel()
-        } catch (err) {
-          console.error('[spotlight] togglePropertiesPanel failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().togglePropertiesPanel()
       },
     },
 
@@ -244,13 +204,9 @@ export function getPanelsCommands(): Command[] {
       capability: PANEL_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          store.setCodeEditorPanelOpen(!store.codeEditorPanelOpen)
-        } catch (err) {
-          console.error('[spotlight] toggleCodeEditorPanel failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        store.setCodeEditorPanelOpen(!store.codeEditorPanelOpen)
       },
     },
 
@@ -267,12 +223,8 @@ export function getPanelsCommands(): Command[] {
       keepOpenAfterRun: false,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().cycleFocusedPanel()
-        } catch (err) {
-          console.error('[spotlight] cycleFocusedPanel failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().cycleFocusedPanel()
       },
     },
   ]

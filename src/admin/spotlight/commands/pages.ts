@@ -57,15 +57,11 @@ export function getPagesCommands(): Command[] {
         if (!title) return
 
         if (ctx.workspace === 'site') {
-          try {
-            const { useEditorStore } = await import('@site/store/store')
-            const store = useEditorStore.getState()
-            if (store.site) {
-              store.addPage(title)
-              return
-            }
-          } catch (err) {
-            console.error('[spotlight] addPage failed:', err)
+          const { useEditorStore } = await import('@site/store/store')
+          const store = useEditorStore.getState()
+          if (store.site) {
+            store.addPage(title)
+            return
           }
         }
 
@@ -100,12 +96,8 @@ export function getPagesCommands(): Command[] {
         if (!title) return
         const pageId = ctx.editor?.activePageId
         if (!pageId) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().renamePage(pageId, title)
-        } catch (err) {
-          console.error('[spotlight] renamePage failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().renamePage(pageId, title)
       },
     },
 
@@ -134,12 +126,8 @@ export function getPagesCommands(): Command[] {
         if (!title) return
         const pageId = ctx.editor?.activePageId
         if (!pageId) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().duplicatePage(pageId, title)
-        } catch (err) {
-          console.error('[spotlight] duplicatePage failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().duplicatePage(pageId, title)
       },
     },
 
@@ -158,12 +146,8 @@ export function getPagesCommands(): Command[] {
       run: async (ctx) => {
         const pageId = ctx.editor?.activePageId
         if (!pageId) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().deletePage(pageId)
-        } catch (err) {
-          console.error('[spotlight] deletePage failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().deletePage(pageId)
       },
     },
   ]

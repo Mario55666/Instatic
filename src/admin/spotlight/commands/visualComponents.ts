@@ -53,16 +53,12 @@ export function getVisualComponentsCommands(): Command[] {
         if (!name) return
 
         if (ctx.workspace === 'site') {
-          try {
-            const { useEditorStore } = await import('@site/store/store')
-            const store = useEditorStore.getState()
-            if (store.site) {
-              const vcId = store.createVisualComponent(name)
-              store.setActiveDocument({ kind: 'visualComponent', vcId })
-              return
-            }
-          } catch (err) {
-            console.error('[spotlight] createVisualComponent failed:', err)
+          const { useEditorStore } = await import('@site/store/store')
+          const store = useEditorStore.getState()
+          if (store.site) {
+            const vcId = store.createVisualComponent(name)
+            store.setActiveDocument({ kind: 'visualComponent', vcId })
+            return
           }
         }
 
@@ -85,12 +81,8 @@ export function getVisualComponentsCommands(): Command[] {
       priorityBoost: 1.3,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().exitVisualComponentMode()
-        } catch (err) {
-          console.error('[spotlight] exitVisualComponentMode failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().exitVisualComponentMode()
       },
     },
   ]

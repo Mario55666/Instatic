@@ -20,12 +20,8 @@ export function getAiAssistantCommands(): Command[] {
       capability: 'ai.chat',
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().setLeftSidebarPanel('agent')
-        } catch (err) {
-          console.error('[spotlight] open AI assistant panel failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().setLeftSidebarPanel('agent')
       },
     },
 
@@ -51,14 +47,10 @@ export function getAiAssistantCommands(): Command[] {
       run: async (ctx) => {
         const prompt = ctx.args['prompt']?.trim()
         if (!prompt) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          store.openAgent()
-          store.sendAgentMessage([{ kind: 'text', text: prompt }])
-        } catch (err) {
-          console.error('[spotlight] ask AI failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        store.openAgent()
+        store.sendAgentMessage([{ kind: 'text', text: prompt }])
       },
     },
   ]

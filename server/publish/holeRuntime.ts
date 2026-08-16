@@ -27,8 +27,11 @@
  *
  * When the fetch resolves, `el.outerHTML = html` swaps the placeholder with
  * the server-rendered fragment in-place. No morphdom / idiomorph dependency.
- * A fetch failure is silently swallowed — the author's skeleton content in the
- * placeholder continues to show as a meaningful fallback.
+ * Only a 2xx response is swapped in: an error response body is an error page,
+ * not a fragment, so swapping it would replace the skeleton with server error
+ * markup. On any failure the author's skeleton content stays visible as a
+ * meaningful fallback and the reason is logged to the visitor's console, which
+ * is the only diagnostic channel a published page has.
  */
 
 export function runInstaticHoleRuntime(): void {
@@ -37,9 +40,15 @@ export function runInstaticHoleRuntime(): void {
     const version = el.dataset.instaticVersion || '';
     const u = location.pathname + location.search;
     fetch('/_instatic/hole/' + encodeURIComponent(id) + '?v=' + encodeURIComponent(version) + '&u=' + encodeURIComponent(u))
-      .then(function(r) { return r.text(); })
+      .then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
       .then(function(html) { el.outerHTML = html; })
-      .catch(function() {});
+      .catch(function(err) {
+        // Keep the skeleton; report why the fragment never arrived.
+        console.error('[instatic-hole] ' + id + ' failed to load:', err);
+      });
   }
   const io = new IntersectionObserver(function(entries) {
     for (let i = 0; i < entries.length; i++) {

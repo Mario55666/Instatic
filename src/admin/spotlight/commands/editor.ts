@@ -9,10 +9,10 @@
  * Publish calls publishCmsDraft() from the persistence layer, wrapped in
  * `ctx.runStepUp` so the StepUpProvider's password re-entry dialog opens
  * when the server replies with `step_up_required` (publish is gated on a
- * fresh step-up window on top of `pages.publish`).
+ * fresh step-up window on top of `pages.publish`). Failures (and step-up
+ * cancellation) are handled by the spotlight command runner.
  */
 
-import { StepUpCancelledMessage } from '@admin/shared/StepUp'
 import { publishCmsDraft } from '@core/persistence'
 import type { Command } from '../types'
 
@@ -36,12 +36,7 @@ export function getEditorCommands(): Command[] {
       capability: 'pages.publish',
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          await ctx.runStepUp(() => publishCmsDraft())
-        } catch (err) {
-          if (err instanceof Error && err.message === StepUpCancelledMessage) return
-          console.error('[spotlight] publish failed:', err)
-        }
+        await ctx.runStepUp(() => publishCmsDraft())
       },
     },
     {

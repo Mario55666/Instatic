@@ -8,6 +8,7 @@
  * - Copy environment info (for bug reports)
  */
 
+import { copyToClipboard } from '@admin/lib/copyToClipboard'
 import type { Command } from '../types'
 
 export function getHelpCommands(): Command[] {
@@ -78,7 +79,7 @@ export function getHelpCommands(): Command[] {
       iconName: 'copy-solid',
       keywords: ['copy', 'environment', 'info', 'debug', 'browser', 'version', 'bug report'],
       workspaces: ['any'],
-      run: (ctx) => {
+      run: async (ctx) => {
         ctx.closeSpotlight()
         const info = [
           `Instatic`,
@@ -87,8 +88,9 @@ export function getHelpCommands(): Command[] {
           `URL: ${window.location.href}`,
           `Date: ${new Date().toISOString()}`,
         ].join('\n')
-        navigator.clipboard?.writeText(info).catch((_err) => {
-          // Clipboard API may be unavailable in non-secure contexts; silently ignore.
+        await copyToClipboard(info, {
+          label: 'environment info',
+          location: 'spotlight:help.copyEnvInfo',
         })
       },
     },

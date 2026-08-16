@@ -17,7 +17,7 @@ import {
 } from '@core/data/schemas'
 import { buildPostTypeDefaultFields } from '@core/data/fields'
 import { safeParseValue, formatValueErrors } from '@core/utils/typeboxHelpers'
-import { StepUpCancelledMessage } from '@admin/shared/StepUp'
+import { isStepUpCancelled } from '@admin/shared/StepUp'
 import styles from './NewFieldDialog.module.css'
 import { getErrorMessage } from '@core/utils/errorMessage'
 import {
@@ -29,10 +29,6 @@ import {
   type DraftOption,
 } from './newFieldDialogModel'
 import { FieldTypeSettings } from './FieldTypeSettings'
-
-function isStepUpCancelled(err: unknown): boolean {
-  return err instanceof Error && err.message === StepUpCancelledMessage
-}
 
 interface NewFieldDialogProps {
   open: boolean

@@ -3,7 +3,7 @@ import { updateCurrentUserStepUpSettings } from '@core/persistence'
 import { Select } from '@ui/components/Select'
 import { Switch } from '@ui/components/Switch'
 import { SecurityCard } from './SecurityCard'
-import { isStepUpCancelled } from './securityErrors'
+import { isStepUpCancelled } from '@admin/shared/StepUp'
 import styles from '../AccountPage.module.css'
 import { getErrorMessage } from '@core/utils/errorMessage'
 

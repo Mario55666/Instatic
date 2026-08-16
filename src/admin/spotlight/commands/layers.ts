@@ -47,16 +47,12 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const ids = ctx.editor?.selectedNodeIds ?? []
         if (ids.length === 0) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          if (ids.length === 1) {
-            store.duplicateNode(ids[0]!)
-          } else {
-            store.duplicateNodes([...ids])
-          }
-        } catch (err) {
-          console.error('[spotlight] duplicateNode failed:', err)
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        if (ids.length === 1) {
+          store.duplicateNode(ids[0]!)
+        } else {
+          store.duplicateNodes([...ids])
         }
       },
     },
@@ -77,16 +73,12 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const ids = ctx.editor?.selectedNodeIds ?? []
         if (ids.length === 0) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          if (ids.length === 1) {
-            store.deleteNode(ids[0]!)
-          } else {
-            store.deleteNodes([...ids])
-          }
-        } catch (err) {
-          console.error('[spotlight] deleteNode failed:', err)
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        if (ids.length === 1) {
+          store.deleteNode(ids[0]!)
+        } else {
+          store.deleteNodes([...ids])
         }
       },
     },
@@ -107,16 +99,12 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const ids = ctx.editor?.selectedNodeIds ?? []
         if (ids.length === 0) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          if (ids.length === 1) {
-            store.copyNode(ids[0]!)
-          } else {
-            store.copyNodes([...ids])
-          }
-        } catch (err) {
-          console.error('[spotlight] copyNode failed:', err)
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        if (ids.length === 1) {
+          store.copyNode(ids[0]!)
+        } else {
+          store.copyNodes([...ids])
         }
       },
     },
@@ -137,16 +125,12 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const ids = ctx.editor?.selectedNodeIds ?? []
         if (ids.length === 0) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          if (ids.length === 1) {
-            store.cutNode(ids[0]!)
-          } else {
-            store.cutNodes([...ids])
-          }
-        } catch (err) {
-          console.error('[spotlight] cutNode failed:', err)
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        if (ids.length === 1) {
+          store.cutNode(ids[0]!)
+        } else {
+          store.cutNodes([...ids])
         }
       },
     },
@@ -167,12 +151,8 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().pasteNode(nodeId)
-        } catch (err) {
-          console.error('[spotlight] pasteNode failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().pasteNode(nodeId)
       },
     },
 
@@ -201,12 +181,8 @@ export function getLayersCommands(): Command[] {
         if (!label) return
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().renameNode(nodeId, label)
-        } catch (err) {
-          console.error('[spotlight] renameNode failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().renameNode(nodeId, label)
       },
     },
 
@@ -225,12 +201,8 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().toggleNodeLocked(nodeId)
-        } catch (err) {
-          console.error('[spotlight] toggleNodeLocked failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().toggleNodeLocked(nodeId)
       },
     },
 
@@ -249,12 +221,8 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().toggleNodeHidden(nodeId)
-        } catch (err) {
-          console.error('[spotlight] toggleNodeHidden failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().toggleNodeHidden(nodeId)
       },
     },
 
@@ -273,12 +241,8 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().wrapNode(nodeId, 'base.container')
-        } catch (err) {
-          console.error('[spotlight] wrapNode failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().wrapNode(nodeId, 'base.container')
       },
     },
 
@@ -297,18 +261,14 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { store, page } = await getActiveLayerTree()
-          if (!page) return
-          const parent = getParent(page, nodeId)
-          if (!parent) return
-          const siblings = parent.children ?? []
-          const idx = siblings.indexOf(nodeId)
-          if (idx <= 0) return
-          store.moveNode(nodeId, parent.id, idx - 1)
-        } catch (err) {
-          console.error('[spotlight] moveNode up failed:', err)
-        }
+        const { store, page } = await getActiveLayerTree()
+        if (!page) return
+        const parent = getParent(page, nodeId)
+        if (!parent) return
+        const siblings = parent.children ?? []
+        const idx = siblings.indexOf(nodeId)
+        if (idx <= 0) return
+        store.moveNode(nodeId, parent.id, idx - 1)
       },
     },
 
@@ -327,18 +287,14 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { store, page } = await getActiveLayerTree()
-          if (!page) return
-          const parent = getParent(page, nodeId)
-          if (!parent) return
-          const siblings = parent.children ?? []
-          const idx = siblings.indexOf(nodeId)
-          if (idx < 0 || idx >= siblings.length - 1) return
-          store.moveNode(nodeId, parent.id, idx + 1)
-        } catch (err) {
-          console.error('[spotlight] moveNode down failed:', err)
-        }
+        const { store, page } = await getActiveLayerTree()
+        if (!page) return
+        const parent = getParent(page, nodeId)
+        if (!parent) return
+        const siblings = parent.children ?? []
+        const idx = siblings.indexOf(nodeId)
+        if (idx < 0 || idx >= siblings.length - 1) return
+        store.moveNode(nodeId, parent.id, idx + 1)
       },
     },
 
@@ -358,15 +314,11 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { store, page } = await getActiveLayerTree()
-          if (!page) return
-          const parent = getParent(page, nodeId)
-          if (!parent) return
-          store.selectNode(parent.id)
-        } catch (err) {
-          console.error('[spotlight] selectParent failed:', err)
-        }
+        const { store, page } = await getActiveLayerTree()
+        if (!page) return
+        const parent = getParent(page, nodeId)
+        if (!parent) return
+        store.selectNode(parent.id)
       },
     },
 
@@ -386,16 +338,12 @@ export function getLayersCommands(): Command[] {
         ctx.closeSpotlight()
         const nodeId = ctx.editor?.selectedNodeIds[ctx.editor.selectedNodeIds.length - 1]
         if (!nodeId) return
-        try {
-          const { store, page } = await getActiveLayerTree()
-          if (!page) return
-          const node = page.nodes[nodeId]
-          const firstChild = node?.children?.[0]
-          if (!firstChild) return
-          store.selectNode(firstChild)
-        } catch (err) {
-          console.error('[spotlight] selectFirstChild failed:', err)
-        }
+        const { store, page } = await getActiveLayerTree()
+        if (!page) return
+        const node = page.nodes[nodeId]
+        const firstChild = node?.children?.[0]
+        if (!firstChild) return
+        store.selectNode(firstChild)
       },
     },
   ]
