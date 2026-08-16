@@ -1,3 +1,12 @@
+/**
+ * Server-side DOMPurify runtime, backed by a happy-dom window.
+ *
+ * `dompurify` is pinned to an exact version in package.json for this reason:
+ * with happy-dom (tested up to 20.11.2), releases from 3.4.8 onward strip every
+ * allowed tag AND leave `<script>` blocks intact — sanitization silently stops
+ * working instead of failing loudly. Before bumping the pin, verify
+ * `src/__tests__/core/sanitize.test.ts` still passes against the new version.
+ */
 import DOMPurify from 'dompurify'
 import { GlobalWindow } from 'happy-dom'
 import {
