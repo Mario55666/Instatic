@@ -265,6 +265,44 @@ async function validateUploadedMedia(input: AcceptUploadInput): Promise<Response
   return { bytes, detectedMime }
 }
 
+interface DispatchedUpload {
+  storageName: string
+  dispatched: Awaited<ReturnType<typeof dispatchUpload>>
+}
+
+/**
+ * Derive the server-trusted storage filename and push the validated bytes
+ * through the elected adapter for `input.role`. Returns a ready-to-return
+ * `Response` when the adapter rejects the write, so both the create and
+ * replace flows surface identical storage error envelopes.
+ *
+ * The extension comes from the sniffed MIME, never from the client-supplied
+ * filename — the static handler maps extension → Content-Type.
+ */
+async function dispatchValidatedUpload(
+  db: DbClient,
+  input: AcceptUploadInput,
+  validated: ValidatedUpload,
+): Promise<Response | DispatchedUpload> {
+  const stem = safeStorageStem(input.file.name)
+  const extension = EXTENSION_FOR_MIME[validated.detectedMime]
+
+  try {
+    const dispatched = await dispatchUpload(db, {
+      bytes: validated.bytes,
+      mimeType: validated.detectedMime,
+      suggestedStoragePath: buildSuggestedStoragePath(stem, extension),
+      role: input.role,
+    })
+    return { storageName: `${stem}${extension}`, dispatched }
+  } catch (err) {
+    if (err instanceof MediaStorageDispatchError) {
+      return jsonResponse({ error: err.message }, { status: err.status })
+    }
+    throw err
+  }
+}
+
 /**
  * Validate + persist an uploaded image/video and return the created media row.
  *
@@ -284,26 +322,9 @@ export async function acceptUploadedMedia(
   const validated = await validateUploadedMedia(input)
   if (validated instanceof Response) return validated
 
-  // Server-chosen extension on the on-disk filename so the static handler's
-  // extension→Content-Type lookup can only ever yield the verified inert
-  // MIME we just sniffed. Client-supplied extension is dropped.
-  const storageName = `${safeStorageStem(input.file.name)}${EXTENSION_FOR_MIME[validated.detectedMime]}`
-  const suggestedStoragePath = buildSuggestedStoragePath(safeStorageStem(input.file.name), EXTENSION_FOR_MIME[validated.detectedMime])
-
-  let dispatched
-  try {
-    dispatched = await dispatchUpload(db, {
-      bytes: validated.bytes,
-      mimeType: validated.detectedMime,
-      suggestedStoragePath,
-      role: input.role,
-    })
-  } catch (err) {
-    if (err instanceof MediaStorageDispatchError) {
-      return jsonResponse({ error: err.message }, { status: err.status })
-    }
-    throw err
-  }
+  const upload = await dispatchValidatedUpload(db, input, validated)
+  if (upload instanceof Response) return upload
+  const { storageName, dispatched } = upload
 
   const asset = await createMediaAsset(db, {
     id: nanoid(),
@@ -379,23 +400,9 @@ export async function acceptReplacementMedia(
   // old files are guaranteed to be orphaned regardless of width overlap.
   const previousVariants = await getMediaAssetVariants(db, assetId)
 
-  const storageName = `${safeStorageStem(input.file.name)}${EXTENSION_FOR_MIME[validated.detectedMime]}`
-  const suggestedStoragePath = buildSuggestedStoragePath(safeStorageStem(input.file.name), EXTENSION_FOR_MIME[validated.detectedMime])
-
-  let dispatched
-  try {
-    dispatched = await dispatchUpload(db, {
-      bytes: validated.bytes,
-      mimeType: validated.detectedMime,
-      suggestedStoragePath,
-      role: input.role,
-    })
-  } catch (err) {
-    if (err instanceof MediaStorageDispatchError) {
-      return jsonResponse({ error: err.message }, { status: err.status })
-    }
-    throw err
-  }
+  const upload = await dispatchValidatedUpload(db, input, validated)
+  if (upload instanceof Response) return upload
+  const { storageName, dispatched } = upload
 
   const updated = await replaceMediaAssetBinary(db, assetId, {
     filename: input.file.name || storageName,

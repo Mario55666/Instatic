@@ -6,11 +6,11 @@ import {
   pageSlugDuplicateError,
   pageSlugError,
 } from '@core/page-tree'
-import { Button } from '@ui/components/Button'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
 import type { SiteCreateKind } from './siteItemNames'
-import styles from './SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../DialogFormFooter'
+import styles from '../dialogForm.module.css'
 
 export type { SiteCreateKind } from './siteItemNames'
 
@@ -77,23 +77,12 @@ export function SiteCreateDialog({
       size="sm"
       initialFocusRef={inputRef}
       footer={
-        <>
-          <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
-            Cancel
-          </Button>
-          {/* `form` attribute associates this submit button with the form
-              that lives in the dialog body. Standard HTML — works across the
-              portal boundary, no extra plumbing needed. */}
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form={FORM_ID}
-            disabled={!trimmedName || Boolean(slugError)}
-          >
-            Create
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={FORM_ID}
+          submitLabel="Create"
+          submitDisabled={!trimmedName || Boolean(slugError)}
+          onCancel={onCancel}
+        />
       }
     >
       <form id={FORM_ID} className={styles.form} onSubmit={handleSubmit}>

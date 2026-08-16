@@ -20,9 +20,7 @@
 
 import type { ApiCallFor } from '../../protocol/apiCallSchema'
 import type { ContentTableSummary, PublishedSnapshot } from '@core/plugin-sdk/contentSchemas'
-import type { DataRow, DataTable } from '@core/data/schemas'
-import { parsePageNodeTree } from '@core/page-tree'
-import { readPageTree, mutatePageTree } from '../../../ai/content/treeService'
+import { readPageTree, mutatePageTree, replacePageTree } from '../../../ai/content/treeService'
 import { hookBus } from '@core/plugins/hookBus'
 import {
   listDataTablesWithCounts,
@@ -473,28 +471,6 @@ export async function handleContentEntriesDeleteMany(
 // Tree — read / mutate / replace
 // ---------------------------------------------------------------------------
 
-/**
- * Resolve the table + row + field meta needed for any `tree.*` call.
- * Throws if the entry doesn't exist, the field doesn't exist, or the
- * field isn't a `pageTree`-typed cell.
- */
-async function resolvePageTreeField(
-  db: DbClient,
-  entryId: string,
-  fieldId: string,
-): Promise<{ row: DataRow; table: DataTable }> {
-  const row = await getDataRow(db, entryId)
-  if (!row) throw new Error(`Entry "${entryId}" not found`)
-  const table = await getDataTable(db, row.tableId)
-  if (!table) throw new Error(`Table for entry "${entryId}" missing`)
-  const field = table.fields.find((f) => f.id === fieldId)
-  if (!field) throw new Error(`Field "${fieldId}" not found on table "${table.slug}"`)
-  if (field.type !== 'pageTree') {
-    throw new Error(`Field "${fieldId}" on table "${table.slug}" is not a pageTree field`)
-  }
-  return { row, table }
-}
-
 export async function handleContentTreeRead(
   msg: ApiCallFor<'cms.content.tree.read'>,
   entry: HostPluginRecord,
@@ -533,28 +509,14 @@ export async function handleContentTreeReplace(
   db: DbClient,
 ): Promise<void> {
   const [entryId, fieldId, replacement] = msg.args
-  const { row, table } = await resolvePageTreeField(db, entryId, fieldId)
-  assertContentTableAccess(entry, table.slug, 'write')
-
-  const replacementTree = parsePageNodeTree(
-    replacement,
-    `entry "${entryId}" field "${fieldId}" replacement`,
-  )
-
-  const actor: PluginActor = { kind: 'plugin', pluginId: msg.pluginId }
-  const nextCells = await applyContentEntryCellsFilter(
-    { ...row.cells, [fieldId]: replacementTree },
-    { tableSlug: table.slug, entryId, actor },
-  )
-  const updated = await saveDataRowDraft(
+  await replacePageTree(
     db,
     entryId,
-    { cells: nextCells, slug: row.slug },
-    null,
-    msg.pluginId,
+    fieldId,
+    replacement,
+    { kind: 'plugin', pluginId: msg.pluginId },
+    { assertAccess: (table) => assertContentTableAccess(entry, table.slug, 'write') },
   )
-  if (!updated) throw new Error(`Entry "${entryId}" could not be updated after tree replace`)
-  await emitEntryUpdated(table.slug, entryId, [fieldId], actor)
   replyApiOk(msg.pluginId, msg.correlationId, undefined)
 }
 

@@ -36,7 +36,8 @@ import {
   defaultMcpReadCapabilities,
 } from './mcpCapabilities'
 import { AiSettingsListSection } from '../AiSettingsListSection'
-import dialogStyles from '../../../shared/dialogs/SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../../../shared/dialogs/DialogFormFooter'
+import dialogStyles from '../../../shared/dialogs/dialogForm.module.css'
 import styles from '../AiPage.module.css'
 import mcpStyles from './McpTab.module.css'
 
@@ -498,21 +499,19 @@ function CreateAccessTokenDialog({
       title="Create personal access token"
       size="xl"
       footer={
-        <>
-          <Button type="button" variant="secondary" size="sm" onClick={onClose} disabled={busy}>
-            <span>Cancel</span>
-          </Button>
-          <Button
-            type="submit"
-            form={ACCESS_TOKEN_FORM_ID}
-            variant="primary"
-            size="sm"
-            disabled={busy || selected.size === 0 || !label.trim()}
-          >
-            <PlusIcon size={14} aria-hidden="true" />
-            <span>{busy ? 'Creating…' : 'Create token'}</span>
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={ACCESS_TOKEN_FORM_ID}
+          submitLabel={
+            <>
+              <PlusIcon size={14} aria-hidden="true" />
+              <span>{busy ? 'Creating…' : 'Create token'}</span>
+            </>
+          }
+          submitDisabled={busy || selected.size === 0 || !label.trim()}
+          onCancel={onClose}
+          cancelLabel={<span>Cancel</span>}
+          cancelDisabled={busy}
+        />
       }
     >
       <form id={ACCESS_TOKEN_FORM_ID} className={dialogStyles.form} onSubmit={(event) => void handleSubmit(event)}>

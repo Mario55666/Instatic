@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { Button } from '@ui/components/Button'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
 import { CategoryComboBox } from './CategoryComboBox'
 import { ColorValueField } from './ColorValueField'
 import { DEFAULT_NEW_TOKEN_COLOR } from './helpers'
-import dialogStyles from '../../../../shared/dialogs/SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../../../../shared/dialogs/DialogFormFooter'
+import dialogStyles from '../../../../shared/dialogs/dialogForm.module.css'
 
 interface CreateColorDialogProps {
   categories: string[]
@@ -47,25 +47,12 @@ export function CreateColorDialog({
       size="sm"
       initialFocusRef={nameInputRef}
       footer={
-        <>
-          <Button
-            variant="secondary"
-            size="sm"
-            type="button"
-            onClick={onCancel}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form={FORM_ID}
-            disabled={!canSubmit}
-          >
-            Create
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={FORM_ID}
+          submitLabel="Create"
+          submitDisabled={!canSubmit}
+          onCancel={onCancel}
+        />
       }
     >
       <form id={FORM_ID} className={dialogStyles.form} onSubmit={handleSubmit}>

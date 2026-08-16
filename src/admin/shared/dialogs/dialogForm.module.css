@@ -1,4 +1,8 @@
 /**
+ * Shared dialog form-body styles — every admin dialog whose body is a form
+ * (`<form className={form}>` + `field` / `label` / `errorText` rows) imports
+ * this module instead of restyling the same rows locally.
+ *
  * Body-only styles. Backdrop, dialog chrome, header, footer all live in
  * @ui/components/Dialog — do not duplicate them here.
  */

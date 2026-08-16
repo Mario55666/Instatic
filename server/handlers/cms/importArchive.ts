@@ -31,6 +31,7 @@ import {
   type ImportStrategy,
   type SiteBundle,
 } from '@core/data/bundleSchema'
+import { selectBundleDocument } from '@core/data/bundleSelection'
 import {
   BUNDLE_ARCHIVE_MANIFEST_PATH,
   mediaArchivePath,
@@ -406,69 +407,10 @@ function filterArchiveManifestForSelection(
   manifest: SiteBundleArchiveManifest,
   selection: BundleImportSelection,
 ): SiteBundleArchiveManifest {
-  const tableSelections = new Map(selection.tables.map((entry) => [entry.tableId, entry]))
-  const tables = manifest.tables.filter((table) => tableSelections.has(table.id))
-  const slugOverrides = rowSlugOverrideMap(selection)
-  const rows = manifest.rows
-    .filter((row) => {
-      const tableSelection = tableSelections.get(row.tableId)
-      if (!tableSelection) return false
-      if (tableSelection.rowIds === undefined) return true
-      return tableSelection.rowIds.includes(row.id)
-    })
-    .map((row) => applyRowSlugOverride(row, slugOverrides.get(rowOverrideKey(row.tableId, row.id))))
-  const selectedRowIds = new Set(rows.map((row) => row.id))
-  const media = filterArchiveManifestMedia(manifest, selection)
-  const redirects = selection.includeRedirects && manifest.redirects
-    ? manifest.redirects.filter((redirect) => selectedRowIds.has(redirect.targetRowId))
-    : undefined
-
-  return parseValue(SiteBundleArchiveManifestSchema, {
-    schemaVersion: manifest.schemaVersion,
-    exportedAt: manifest.exportedAt,
-    ...(manifest.sourceSiteName !== undefined ? { sourceSiteName: manifest.sourceSiteName } : {}),
-    ...(selection.includeSite && manifest.site ? { site: manifest.site } : {}),
-    tables,
-    rows,
-    ...(media ? { media } : {}),
-    ...(selection.includeMediaFolders && manifest.mediaFolders ? { mediaFolders: manifest.mediaFolders } : {}),
-    ...(redirects ? { redirects } : {}),
-  })
-}
-
-function rowSlugOverrideMap(selection: BundleImportSelection): Map<string, string> {
-  return new Map((selection.rowSlugOverrides ?? []).map((override) => [
-    rowOverrideKey(override.tableId, override.rowId),
-    override.slug,
-  ]))
-}
-
-function rowOverrideKey(tableId: string, rowId: string): string {
-  return `${tableId}:${rowId}`
-}
-
-function applyRowSlugOverride(
-  row: SiteBundleArchiveManifest['rows'][number],
-  slug: string | undefined,
-): SiteBundleArchiveManifest['rows'][number] {
-  if (!slug) return row
-  return {
-    ...row,
-    slug,
-    cells: typeof row.cells.slug === 'string'
-      ? { ...row.cells, slug }
-      : row.cells,
-  }
-}
-
-function filterArchiveManifestMedia(
-  manifest: SiteBundleArchiveManifest,
-  selection: BundleImportSelection,
-): SiteBundleArchiveManifest['media'] | undefined {
-  if (!selection.includeMedia || !manifest.media) return undefined
-  if (selection.mediaIds === undefined) return manifest.media
-  const selectedIds = new Set(selection.mediaIds)
-  return manifest.media.filter((asset) => selectedIds.has(asset.id))
+  return parseValue(
+    SiteBundleArchiveManifestSchema,
+    selectBundleDocument(manifest, selection),
+  )
 }
 
 async function readArchiveManifest(reader: ZipBodyReader): Promise<SiteBundleArchiveManifest> {

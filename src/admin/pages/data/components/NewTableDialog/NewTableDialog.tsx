@@ -1,8 +1,8 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
-import { Button } from '@ui/components/Button'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
 import { SegmentedControl } from '@ui/components/SegmentedControl'
+import { DialogFormFooter } from '@admin/shared/dialogs/DialogFormFooter'
 import { pushToast } from '@ui/components/Toast'
 import { buildPostTypeDefaultFields, isPrimaryFieldCandidate } from '@core/data/fields'
 import {
@@ -194,20 +194,13 @@ export function NewTableDialog({
       className={styles.dialog}
       bodyClassName={styles.dialogBody}
       footer={
-        <>
-          <Button variant="ghost" size="sm" type="button" onClick={handleClose}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form={FORM_ID}
-            disabled={!canCreate}
-          >
-            {saving ? 'Creating…' : 'Create'}
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={FORM_ID}
+          submitLabel={saving ? 'Creating…' : 'Create'}
+          submitDisabled={!canCreate}
+          onCancel={handleClose}
+          cancelVariant="ghost"
+        />
       }
     >
       <form id={FORM_ID} className={styles.form} onSubmit={handleSubmit}>

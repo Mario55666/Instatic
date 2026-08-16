@@ -5,9 +5,9 @@
  *
  * This is the engine the editor's plugin RPC (`cms.content.tree.*`) and the
  * MCP server both ride. It loads the `pageTree` field of a `data_row`, applies
- * the 11 named tree operations through `applyTreeOperation`, re-validates, runs
- * the `content.entry.cells` filter pipeline, persists a draft, and emits the
- * `content.entry.updated` hook.
+ * the 11 named tree operations through `applyTreeOperation` (or takes a whole
+ * replacement tree), re-validates, runs the `content.entry.cells` filter
+ * pipeline, persists a draft, and emits the `content.entry.updated` hook.
  *
  * Access control is the CALLER's responsibility, injected via `assertAccess`:
  *   - the plugin handler passes its per-table manifest allowlist check;
@@ -26,7 +26,12 @@ export interface PageTreeAccessOptions {
   assertAccess?: (table: DataTable) => void
 }
 
-async function resolvePageTreeField(
+/**
+ * Resolve the table + row + field meta needed for any tree read or write.
+ * Throws if the entry doesn't exist, the field doesn't exist, or the field
+ * isn't a `pageTree`-typed cell.
+ */
+export async function resolvePageTreeField(
   db: DbClient,
   entryId: string,
   fieldId: string,
@@ -48,6 +53,43 @@ function actorToSaveArgs(actor: ContentEntryActor): { actorUserId: string | null
   if (actor.kind === 'user') return { actorUserId: actor.userId, pluginActorId: null }
   if (actor.kind === 'plugin') return { actorUserId: null, pluginActorId: actor.pluginId }
   return { actorUserId: null, pluginActorId: null } // system
+}
+
+/**
+ * Persist a new tree for one `pageTree` field: filter pipeline → draft save →
+ * `content.entry.updated`. Shared by the mutate and replace paths so both
+ * write through the same hooks and actor attribution.
+ */
+async function persistPageTree(
+  db: DbClient,
+  row: DataRow,
+  table: DataTable,
+  fieldId: string,
+  tree: unknown,
+  actor: ContentEntryActor,
+  failureContext: string,
+): Promise<void> {
+  const entryId = row.id
+  const nextCells = await applyContentEntryCellsFilter(
+    { ...row.cells, [fieldId]: tree },
+    { tableSlug: table.slug, entryId, actor },
+  )
+  const { actorUserId, pluginActorId } = actorToSaveArgs(actor)
+  const updated = await saveDataRowDraft(
+    db,
+    entryId,
+    { cells: nextCells, slug: row.slug },
+    actorUserId,
+    pluginActorId,
+  )
+  if (!updated) throw new Error(`Entry "${entryId}" could not be updated after ${failureContext}`)
+
+  await hookBus.emit('content.entry.updated', {
+    tableSlug: table.slug,
+    entryId,
+    changedFieldIds: [fieldId],
+    actor,
+  })
 }
 
 export async function readPageTree(
@@ -87,26 +129,27 @@ export async function mutatePageTree(
   }
   parsePageNodeTree(tree, `entry "${entryId}" field "${fieldId}" after mutation`)
 
-  const nextCells = await applyContentEntryCellsFilter(
-    { ...row.cells, [fieldId]: tree },
-    { tableSlug: table.slug, entryId, actor },
-  )
-  const { actorUserId, pluginActorId } = actorToSaveArgs(actor)
-  const updated = await saveDataRowDraft(
-    db,
-    entryId,
-    { cells: nextCells, slug: row.slug },
-    actorUserId,
-    pluginActorId,
-  )
-  if (!updated) throw new Error(`Entry "${entryId}" could not be updated after tree mutation`)
-
-  await hookBus.emit('content.entry.updated', {
-    tableSlug: table.slug,
-    entryId,
-    changedFieldIds: [fieldId],
-    actor,
-  })
+  await persistPageTree(db, row, table, fieldId, tree, actor, 'tree mutation')
 
   return { tree, affectedNodeIds }
+}
+
+/** Overwrite a `pageTree` field with a whole replacement tree. */
+export async function replacePageTree(
+  db: DbClient,
+  entryId: string,
+  fieldId: string,
+  replacement: unknown,
+  actor: ContentEntryActor,
+  options: PageTreeAccessOptions = {},
+): Promise<void> {
+  const { row, table } = await resolvePageTreeField(db, entryId, fieldId)
+  options.assertAccess?.(table)
+
+  const tree = parsePageNodeTree(
+    replacement,
+    `entry "${entryId}" field "${fieldId}" replacement`,
+  )
+
+  await persistPageTree(db, row, table, fieldId, tree, actor, 'tree replace')
 }

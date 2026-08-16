@@ -8,11 +8,11 @@ import {
   type DataTable,
   type UpdateDataTableInput,
 } from '@core/data/schemas'
-import { Button } from '@ui/components/Button'
 import { Checkbox } from '@ui/components/Checkbox'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
-import dialogStyles from '../../../../shared/dialogs/SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../../../../shared/dialogs/DialogFormFooter'
+import dialogStyles from '../../../../shared/dialogs/dialogForm.module.css'
 import styles from '../../ContentPage.module.css'
 import { slugFromTitle } from '@core/utils/slug'
 import { getErrorMessage } from '@core/utils/errorMessage'
@@ -108,20 +108,12 @@ export function ContentCollectionSettingsDialog({
       size="sm"
       initialFocusRef={inputRef}
       footer={
-        <>
-          <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form={FORM_ID}
-            disabled={!canSave}
-          >
-            Save
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={FORM_ID}
+          submitLabel="Save"
+          submitDisabled={!canSave}
+          onCancel={onCancel}
+        />
       }
     >
       <form id={FORM_ID} className={dialogStyles.form} onSubmit={handleSubmit}>

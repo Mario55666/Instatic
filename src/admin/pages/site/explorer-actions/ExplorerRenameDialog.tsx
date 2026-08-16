@@ -5,10 +5,10 @@ import {
   pageSlugDuplicateError,
   pageSlugError,
 } from '@core/page-tree'
-import { Button } from '@ui/components/Button'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
-import styles from '../../../shared/dialogs/SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../../../shared/dialogs/DialogFormFooter'
+import styles from '../../../shared/dialogs/dialogForm.module.css'
 import { getErrorMessage } from '@core/utils/errorMessage'
 
 export interface ExplorerRenamePayload {
@@ -79,20 +79,12 @@ export function ExplorerRenameDialog({
       size="sm"
       initialFocusRef={inputRef}
       footer={
-        <>
-          <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form="explorer-rename-form"
-            disabled={!trimmedValue || Boolean(slugValidation)}
-          >
-            Save
-          </Button>
-        </>
+        <DialogFormFooter
+          formId="explorer-rename-form"
+          submitLabel="Save"
+          submitDisabled={!trimmedValue || Boolean(slugValidation)}
+          onCancel={onCancel}
+        />
       }
     >
       <form id="explorer-rename-form" className={styles.form} onSubmit={handleSubmit}>

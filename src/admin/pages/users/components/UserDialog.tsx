@@ -15,13 +15,13 @@
  * `runStepUp` so server-side step-up auth has a chance to re-prompt).
  */
 import { useId, type FormEvent } from 'react'
-import { Button } from '@ui/components/Button'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
 import { Select } from '@ui/components/Select'
 import { PlusIcon } from 'pixel-art-icons/icons/plus'
 import { SaveSolidIcon } from 'pixel-art-icons/icons/save-solid'
-import dialogStyles from '../../../shared/dialogs/SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../../../shared/dialogs/DialogFormFooter'
+import dialogStyles from '../../../shared/dialogs/dialogForm.module.css'
 import type { CmsCurrentUser } from '@core/persistence'
 import type { UserDialogMode, UserFormState } from '../types'
 
@@ -64,15 +64,19 @@ export function UserDialog({
       title={title}
       size="lg"
       footer={
-        <>
-          <Button type="button" variant="secondary" size="sm" onClick={onClose} disabled={busy}>
-            <span>Cancel</span>
-          </Button>
-          <Button type="submit" form={USER_FORM_ID} variant="primary" size="sm" disabled={busy}>
-            {mode === 'create' ? <PlusIcon size={14} aria-hidden="true" /> : <SaveSolidIcon size={14} aria-hidden="true" />}
-            <span>{submitLabel}</span>
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={USER_FORM_ID}
+          submitLabel={
+            <>
+              {mode === 'create' ? <PlusIcon size={14} aria-hidden="true" /> : <SaveSolidIcon size={14} aria-hidden="true" />}
+              <span>{submitLabel}</span>
+            </>
+          }
+          submitDisabled={busy}
+          onCancel={onClose}
+          cancelLabel={<span>Cancel</span>}
+          cancelDisabled={busy}
+        />
       }
     >
       <form id={USER_FORM_ID} className={dialogStyles.form} autoComplete="off" onSubmit={(event) => void onSubmit(event)}>
