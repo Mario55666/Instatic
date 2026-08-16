@@ -7,7 +7,7 @@ import sectionStyles from '@ui/components/Section/Section.module.css'
 import { Settings2SolidIcon } from 'pixel-art-icons/icons/settings-2-solid'
 import { TrashSolidIcon } from 'pixel-art-icons/icons/trash-solid'
 import { useConfirmDelete } from '@admin/shared/dialogs/ConfirmDeleteDialog'
-import { StepUpCancelledMessage } from '@admin/shared/StepUp'
+import { isStepUpCancelled } from '@admin/shared/StepUp'
 import type { DataTable, DataRow, UpdateDataTableInput } from '@core/data/schemas'
 import { FieldsSection } from './FieldsSection'
 import styles from './DataInspector.module.css'
@@ -35,10 +35,6 @@ interface SettingsDraft {
   singularLabel: string
   pluralLabel: string
   primaryFieldId: string
-}
-
-function isStepUpCancelled(err: unknown): boolean {
-  return err instanceof Error && err.message === StepUpCancelledMessage
 }
 
 // ---------------------------------------------------------------------------

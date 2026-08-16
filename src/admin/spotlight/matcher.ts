@@ -182,7 +182,8 @@ function scoreCommand(
         score += 250
       }
     } catch (_err) {
-      // when() predicate failures are silently ignored
+      // No score boost, no log: `filterCommands` already evaluated (and
+      // reported) this predicate before the command reached the matcher.
     }
   }
 

@@ -39,11 +39,7 @@ export function getFrameworkCommands(): Command[] {
       capability: FRAMEWORK_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          await openFrameworkTab('home')
-        } catch (err) {
-          console.error('[spotlight] openFramework failed:', err)
-        }
+        await openFrameworkTab('home')
       },
     },
 
@@ -58,11 +54,7 @@ export function getFrameworkCommands(): Command[] {
       capability: FRAMEWORK_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          await openFrameworkTab('colors')
-        } catch (err) {
-          console.error('[spotlight] openColors failed:', err)
-        }
+        await openFrameworkTab('colors')
       },
     },
 
@@ -77,11 +69,7 @@ export function getFrameworkCommands(): Command[] {
       capability: FRAMEWORK_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          await openFrameworkTab('typography')
-        } catch (err) {
-          console.error('[spotlight] openTypography failed:', err)
-        }
+        await openFrameworkTab('typography')
       },
     },
 
@@ -96,11 +84,7 @@ export function getFrameworkCommands(): Command[] {
       capability: FRAMEWORK_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          await openFrameworkTab('spacing')
-        } catch (err) {
-          console.error('[spotlight] openSpacing failed:', err)
-        }
+        await openFrameworkTab('spacing')
       },
     },
 
@@ -115,14 +99,10 @@ export function getFrameworkCommands(): Command[] {
       capability: FRAMEWORK_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const state = useEditorStore.getState()
-          state.setLeftSidebarPanel('framework')
-          state.setFrameworkManagerOpen(true)
-        } catch (err) {
-          console.error('[spotlight] manageFramework failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        const state = useEditorStore.getState()
+        state.setLeftSidebarPanel('framework')
+        state.setFrameworkManagerOpen(true)
       },
     },
   ]

@@ -23,6 +23,7 @@ import {
   type ScaleAdapter,
 } from '@site/panels/FrameworkScalePanel'
 import { useFrameworkChangeConfirm } from '@admin/shared/dialogs/FrameworkChangeConfirmDialog'
+import { copyToClipboard } from '@admin/lib/copyToClipboard'
 import { applyTypographyGroupPatchPreview } from '@site/store/slices/site/framework/typography'
 import { FontsSection } from './FontsSection/FontsSection'
 import styles from './TypographyPanel.module.css'
@@ -57,11 +58,6 @@ function formatTypeValue(value: number): string {
   return value.toFixed(2).replace(/\.?0+$/, '')
 }
 
-function copyToClipboard(value: string) {
-  if (typeof navigator === 'undefined' || !navigator.clipboard) return
-  void navigator.clipboard.writeText(value).catch(() => {})
-}
-
 function TypographyScalePreview({ points }: { points: TypographyScalePoint[] }) {
   return (
     <ol
@@ -92,7 +88,10 @@ function TypographyScalePreview({ points }: { points: TypographyScalePoint[] }) 
                 shape="flush"
                 className={styles.typeTokenButton}
                 aria-label={`Copy ${point.variableName}`}
-                onClick={() => copyToClipboard(variableValue)}
+                onClick={() => void copyToClipboard(variableValue, {
+                  label: 'type scale value',
+                  location: 'typography-panel',
+                })}
               >
                 {point.variableName}
               </Button>

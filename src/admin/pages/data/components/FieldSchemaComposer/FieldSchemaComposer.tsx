@@ -16,6 +16,7 @@ import { PlusIcon } from 'pixel-art-icons/icons/plus'
 import { NewFieldDialog } from '@admin/pages/data/components/NewFieldDialog/NewFieldDialog'
 import { useConfirmDelete } from '@admin/shared/dialogs/ConfirmDeleteDialog'
 import type { DataField, DataTable } from '@core/data/schemas'
+import { isStepUpCancelled } from '@admin/shared/StepUp'
 import { getErrorMessage } from '@core/utils/errorMessage'
 import { pushToast } from '@ui/components/Toast'
 import { FieldRow } from '../DataInspector/FieldRow'
@@ -41,10 +42,6 @@ interface FieldSchemaComposerProps {
   labelLockedFieldIds?: readonly string[]
   missingOptionalBuiltInIds?: readonly string[]
   deleteValueWarning?: string
-}
-
-function isStepUpCancelled(error: unknown): boolean {
-  return error instanceof Error && error.message === 'Step-up cancelled'
 }
 
 export function FieldSchemaComposer({

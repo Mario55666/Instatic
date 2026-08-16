@@ -14,7 +14,7 @@
  *     try {
  *       await runStepUp(() => deleteCmsUser(id))
  *     } catch (err) {
- *       if ((err as Error).message === 'step_up_cancelled') return
+ *       if (isStepUpCancelled(err)) return
  *       // surface other errors normally
  *     }
  *   }
@@ -32,6 +32,14 @@ export interface StepUpContextValue {
 }
 
 export const StepUpCancelledMessage = 'step_up_cancelled'
+
+/**
+ * True when the rejection is the user dismissing the step-up dialog — the one
+ * failure callers may discard without logging or notifying the user.
+ */
+export function isStepUpCancelled(err: unknown): boolean {
+  return err instanceof Error && err.message === StepUpCancelledMessage
+}
 
 export const StepUpContext = createContext<StepUpContextValue | null>(null)
 

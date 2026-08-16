@@ -2,6 +2,7 @@ import { Button } from '@ui/components/Button'
 import { MinusIcon } from 'pixel-art-icons/icons/minus'
 import { PlusIcon } from 'pixel-art-icons/icons/plus'
 import { declarationFromStep, type FluidScaleStep } from '@core/framework'
+import { copyToClipboard } from '@admin/lib/copyToClipboard'
 import type { resolveFrameworkPreferences } from '@core/framework'
 import type { GeneratorShape, GroupShape, ScaleAdapter } from './adapter'
 import styles from './StepList.module.css'
@@ -96,7 +97,10 @@ export function StepList<G extends GroupShape, C extends GeneratorShape>({
                   className={styles.stepName}
                   tooltip={tooltip}
                   aria-label={`Copy ${variableName}`}
-                  onClick={() => copyToClipboard(`var(${variableName})`)}
+                  onClick={() => void copyToClipboard(`var(${variableName})`, {
+                    label: 'scale variable',
+                    location: 'framework-scale-panel',
+                  })}
                 >
                   {variableName}
                 </Button>
@@ -154,7 +158,3 @@ export function StepList<G extends GroupShape, C extends GeneratorShape>({
   )
 }
 
-function copyToClipboard(value: string) {
-  if (typeof navigator === 'undefined' || !navigator.clipboard) return
-  void navigator.clipboard.writeText(value).catch(() => {})
-}

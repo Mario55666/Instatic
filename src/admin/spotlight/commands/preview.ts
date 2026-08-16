@@ -24,16 +24,12 @@ export function getPreviewCommands(): Command[] {
       capability: PREVIEW_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          const store = useEditorStore.getState()
-          if (store.previewOpen) {
-            store.closePreview()
-          } else {
-            store.openPreview()
-          }
-        } catch (err) {
-          console.error('[spotlight] togglePreview failed:', err)
+        const { useEditorStore } = await import('@site/store/store')
+        const store = useEditorStore.getState()
+        if (store.previewOpen) {
+          store.closePreview()
+        } else {
+          store.openPreview()
         }
       },
     },
@@ -50,12 +46,8 @@ export function getPreviewCommands(): Command[] {
       capability: PREVIEW_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().setCanvasMode('select')
-        } catch (err) {
-          console.error('[spotlight] setCanvasMode select failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().setCanvasMode('select')
       },
     },
 
@@ -71,12 +63,8 @@ export function getPreviewCommands(): Command[] {
       capability: PREVIEW_CAPABILITY,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().setCanvasMode('pan')
-        } catch (err) {
-          console.error('[spotlight] setCanvasMode pan failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().setCanvasMode('pan')
       },
     },
 
@@ -93,12 +81,8 @@ export function getPreviewCommands(): Command[] {
       keepOpenAfterRun: false,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().zoomIn()
-        } catch (err) {
-          console.error('[spotlight] zoomIn failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().zoomIn()
       },
     },
 
@@ -115,12 +99,8 @@ export function getPreviewCommands(): Command[] {
       keepOpenAfterRun: false,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().zoomOut()
-        } catch (err) {
-          console.error('[spotlight] zoomOut failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().zoomOut()
       },
     },
 
@@ -137,12 +117,8 @@ export function getPreviewCommands(): Command[] {
       keepOpenAfterRun: false,
       run: async (ctx) => {
         ctx.closeSpotlight()
-        try {
-          const { useEditorStore } = await import('@site/store/store')
-          useEditorStore.getState().setZoom(1)
-        } catch (err) {
-          console.error('[spotlight] setZoom reset failed:', err)
-        }
+        const { useEditorStore } = await import('@site/store/store')
+        useEditorStore.getState().setZoom(1)
       },
     },
   ]

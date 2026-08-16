@@ -10,6 +10,9 @@
  *      so the main dialog chunk is only downloaded on first open.
  *   6. Builds CommandContext from current workspace/user.
  *   7. Executes commands via runCommand() / runCommandWithArgs().
+ *   8. Owns failure reporting for every command run: `runCommandWithArgs`
+ *      logs and toasts anything a command throws, so command modules let
+ *      their errors propagate instead of catching them locally.
  *
  * Phase 2:
  *   - Live editor context subscription via lazy import of @site/store/store.
@@ -42,7 +45,9 @@ import { recordTelemetryRun } from './telemetry'
 import { useLocation } from '@admin/lib/routing'
 import { useAdminNavigate } from '@admin/lib/useAdminNavigate'
 import { useCurrentAdminUser } from '@admin/sessionContext'
-import { useStepUp } from '@admin/shared/StepUp'
+import { isStepUpCancelled, useStepUp } from '@admin/shared/StepUp'
+import { getErrorMessage } from '@core/utils/errorMessage'
+import { pushToast } from '@ui/components/Toast'
 import { spotlightReducer, initialState } from './state'
 import { ProviderRunner } from './providerRunner'
 import type { AdminWorkspace } from '@admin/workspace'
@@ -72,6 +77,17 @@ function workspaceFromPathname(pathname: string): AdminWorkspace {
   if (pathname.startsWith('/admin/users')) return 'users'
   if (pathname.startsWith('/admin/account')) return 'account'
   return 'site'
+}
+
+// ─── Failure reporting ────────────────────────────────────────────────────────
+
+/**
+ * Command titles that collect args end with an ellipsis ("New page…"), which
+ * reads wrong in a failure headline — drop it so the toast says "New page
+ * failed".
+ */
+function commandFailureLabel(title: string): string {
+  return title.replace(/\s*(?:…|\.\.\.)$/, '')
 }
 
 // ─── Editor context snapshot type ────────────────────────────────────────────
@@ -317,7 +333,19 @@ export function SpotlightRoot({ children }: { children: ReactNode }) {
         await result
       }
     } catch (err) {
-      console.error('[spotlight] command run failed:', err)
+      // Step-up cancellation is the user dismissing the password dialog, not a
+      // failure. Everything else is a user-triggered operation that failed and
+      // must be visible — the palette is already closing, so a console-only
+      // log would leave the user thinking the command succeeded.
+      if (!isStepUpCancelled(err)) {
+        console.error(`[spotlight] command "${command.id}" failed:`, err)
+        pushToast({
+          kind: 'error',
+          title: `${commandFailureLabel(command.title)} failed`,
+          body: getErrorMessage(err, 'The command could not be completed.'),
+          location: `spotlight:${command.id}`,
+        })
+      }
     }
 
     // Auto-close if the command didn't push a scope or close explicitly,

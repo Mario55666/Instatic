@@ -96,7 +96,7 @@ describe('HOLE_RUNTIME_JS — runtime behaviour with mock IntersectionObserver',
 
     ;(globalThis as Record<string, unknown>).fetch = (url: string) => {
       fetchedUrls.push(url)
-      return Promise.resolve({ text: () => Promise.resolve('<span>Loaded content</span>') })
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve('<span>Loaded content</span>') })
     }
 
     ;(globalThis as Record<string, unknown>).IntersectionObserver = class MockIO {
@@ -155,7 +155,7 @@ describe('HOLE_RUNTIME_JS — runtime behaviour with mock IntersectionObserver',
 
     ;(globalThis as Record<string, unknown>).fetch = (url: string) => {
       fetchedUrls.push(url)
-      return Promise.resolve({ text: () => Promise.resolve('<span>x</span>') })
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve('<span>x</span>') })
     }
     ;(globalThis as Record<string, unknown>).IntersectionObserver = class MockIO {
       constructor(_callback: (entries: IntersectionObserverEntry[]) => void) {}
@@ -183,6 +183,55 @@ describe('HOLE_RUNTIME_JS — runtime behaviour with mock IntersectionObserver',
     }
   })
 
+  it('keeps the skeleton and logs when the fragment request fails', async () => {
+    document.body.innerHTML = `
+      <instatic-hole id="hole-f" data-instatic-hole="node-f" data-instatic-version="3" style="display:contents"><div class="sk">skeleton</div></instatic-hole>
+    `
+
+    let capturedCallback: ((entries: IntersectionObserverEntry[]) => void) | null = null
+    const loggedArgs: unknown[][] = []
+
+    const originalFetch = globalThis.fetch
+    const originalIO = globalThis.IntersectionObserver
+    const originalError = console.error
+
+    // 404 body is "Node not found" — plain text, not a fragment. Swapping it in
+    // would replace the skeleton with server error text.
+    ;(globalThis as Record<string, unknown>).fetch = () =>
+      Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('Node not found') })
+    ;(globalThis as Record<string, unknown>).IntersectionObserver = class MockIO {
+      constructor(callback: (entries: IntersectionObserverEntry[]) => void) {
+        capturedCallback = callback
+      }
+      observe(_el: Element) {}
+      unobserve(_el: Element) {}
+      disconnect() {}
+      takeRecords() { return [] }
+    } as unknown as typeof IntersectionObserver
+    console.error = (...args: unknown[]) => {
+      loggedArgs.push(args)
+    }
+
+    try {
+      runInstaticHoleRuntime()
+
+      const child = document.querySelector('#hole-f .sk')!
+      capturedCallback?.([{ isIntersecting: true, target: child } as IntersectionObserverEntry])
+      await new Promise((resolve) => setTimeout(resolve, 0))
+
+      expect(document.body.innerHTML).toContain('skeleton')
+      expect(document.body.innerHTML).not.toContain('Node not found')
+      expect(loggedArgs.length).toBe(1)
+      expect(String(loggedArgs[0][0])).toContain('node-f')
+      expect(String(loggedArgs[0][1])).toContain('404')
+    } finally {
+      console.error = originalError
+      ;(globalThis as Record<string, unknown>).fetch = originalFetch
+      ;(globalThis as Record<string, unknown>).IntersectionObserver = originalIO
+      document.body.innerHTML = ''
+    }
+  })
+
   it('does NOT fetch when the observed child is not intersecting', () => {
     document.body.innerHTML = `
       <instatic-hole id="hole-d" data-instatic-hole="node-d" data-instatic-version="1" style="display:contents"><div class="sk">d</div></instatic-hole>
@@ -196,7 +245,7 @@ describe('HOLE_RUNTIME_JS — runtime behaviour with mock IntersectionObserver',
 
     ;(globalThis as Record<string, unknown>).fetch = (url: string) => {
       fetchedUrls.push(url)
-      return Promise.resolve({ text: () => Promise.resolve('') })
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve('') })
     }
     ;(globalThis as Record<string, unknown>).IntersectionObserver = class MockIO {
       constructor(callback: (entries: IntersectionObserverEntry[]) => void) {

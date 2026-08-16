@@ -62,6 +62,22 @@ export function getScope(id: string): Scope | undefined {
 export { getAllCommands } from './builtinCommands'
 
 /**
+ * Command ids whose `when()` predicate has already been reported. Filtering
+ * runs for every command on every keystroke, so an unguarded log would flood
+ * the console with the same failure.
+ */
+const reportedBrokenPredicates = new Set<string>()
+
+function reportBrokenPredicate(commandId: string, err: unknown): void {
+  if (reportedBrokenPredicates.has(commandId)) return
+  reportedBrokenPredicates.add(commandId)
+  console.error(
+    `[spotlight] when() predicate for "${commandId}" threw — hiding the command:`,
+    err,
+  )
+}
+
+/**
  * Filter commands by the current workspace, capability, and when() predicate.
  * Excludes commands explicitly gated to a different workspace (unless 'any').
  *
@@ -75,8 +91,10 @@ export { getAllCommands } from './builtinCommands'
  *                    arrays for "any of these granular caps."
  *   3. when()      — pure predicate evaluated against the live context.
  *                    Returning false (or throwing) hides the command.
- *                    Throws are swallowed and treated as "hide" so a misbehaving
- *                    predicate can never crash the palette.
+ *                    Throws are treated as "hide" so a misbehaving predicate
+ *                    can never crash the palette, but they are logged once per
+ *                    command id — a throwing predicate is a bug, and hiding it
+ *                    without a trace makes a missing command unexplainable.
  *
  * The matcher independently re-evaluates when() for its +250 score boost — the
  * predicate is required to be pure (no side effects), so the double call is
@@ -102,11 +120,14 @@ export function filterCommands(commands: Command[], ctx: CommandContext): Comman
       }
     }
 
-    // when() predicate — false (or thrown) means "hide this command."
+    // when() predicate — false (or thrown) means "hide this command." A throw
+    // is a bug in the predicate, so it gets logged (once per command id: this
+    // runs for every command on every keystroke).
     if (cmd.when) {
       try {
         if (!cmd.when(ctx)) return false
-      } catch (_err) {
+      } catch (err) {
+        reportBrokenPredicate(cmd.id, err)
         return false
       }
     }
@@ -124,8 +145,9 @@ export function filterCommands(commands: Command[], ctx: CommandContext): Comman
  * Each provider:
  *   - Gets a stable id scoped to the plugin: `"plugin:<pluginId>:<providerId>"`
  *   - Uses the plugin provider's label as the result group header
- *   - Wraps `search` in a try/catch — errors are logged and surface as an
- *     empty group rather than crashing the palette
+ *   - Lets `search` rejections propagate to the `ProviderRunner`, which logs
+ *     them and clears the provider's loading state (same contract as the
+ *     first-party providers)
  *   - Respects the AbortSignal: results are discarded if the signal fired
  *     while the plugin provider's async search was in-flight
  *
@@ -143,16 +165,7 @@ export function getPluginPaletteSpotlightProviders(): SpotlightProvider[] {
       debounceMs: 150,
 
       async search(query, _ctx, signal): Promise<Command[]> {
-        let rawResults
-        try {
-          rawResults = await search(query)
-        } catch (err) {
-          console.error(
-            `[spotlight:plugin:${pluginId}] provider "${providerId}" search failed:`,
-            err,
-          )
-          return []
-        }
+        const rawResults = await search(query)
 
         // Discard results if aborted while the plugin's async call was in-flight.
         if (signal.aborted) return []
@@ -165,14 +178,7 @@ export function getPluginPaletteSpotlightProviders(): SpotlightProvider[] {
           group: 'plugins',
           run: async (ctx) => {
             ctx.closeSpotlight()
-            try {
-              await r.run()
-            } catch (err) {
-              console.error(
-                `[spotlight:plugin:${pluginId}] provider result "${r.id}" run failed:`,
-                err,
-              )
-            }
+            await r.run()
           },
         }))
       },

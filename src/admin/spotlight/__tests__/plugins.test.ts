@@ -196,8 +196,8 @@ describe('PluginPaletteProvider wraps as SpotlightProvider', () => {
 
 // ─── Error handling ───────────────────────────────────────────────────────────
 
-describe('provider search error is caught — palette does not crash', () => {
-  it('returns empty array when search throws', async () => {
+describe('provider search error propagates to the ProviderRunner', () => {
+  it('rejects when search throws instead of masking it as "no results"', async () => {
     pluginRuntime.registerPaletteProvider('test.plugin', {
       id: 'test.plugin.broken',
       label: 'Broken Provider',
@@ -206,18 +206,14 @@ describe('provider search error is caught — palette does not crash', () => {
       },
     })
 
-    const consoleErrorSpy = spyOn(console, 'error').mockImplementation(() => {})
-
+    // The runner owns containment: it logs `[spotlight:<providerId>] search
+    // failed` and clears the provider's loading state, so a broken plugin still
+    // can't crash the palette — but the failure stays diagnosable instead of
+    // looking identical to a provider that legitimately found nothing.
     const [provider] = getPluginPaletteSpotlightProviders()
-    const results = await provider.search('q', {} as never, new AbortController().signal)
-
-    expect(results).toHaveLength(0)
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      expect.stringContaining('[spotlight:plugin:test.plugin]'),
-      expect.any(Error),
-    )
-
-    consoleErrorSpy.mockRestore()
+    await expect(
+      provider.search('q', {} as never, new AbortController().signal),
+    ).rejects.toThrow('network blew up')
   })
 
   it('returns empty array when signal is already aborted', async () => {

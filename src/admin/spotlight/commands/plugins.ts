@@ -70,11 +70,7 @@ export function getPluginsCommands(): Command[] {
         args: mappedArgs,
         run: async (ctx) => {
           ctx.closeSpotlight()
-          try {
-            await pluginRuntime.runCommand(cmdId)
-          } catch (err) {
-            console.error(`[spotlight:plugin:${pluginId}] command "${cmdId}" failed:`, err)
-          }
+          await pluginRuntime.runCommand(cmdId)
         },
       }
     },
