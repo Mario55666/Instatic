@@ -8,12 +8,12 @@ import {
 } from '@core/page-tree'
 import { listCmsDataTables } from '@core/persistence/cmsData'
 import type { DataTable } from '@core/data/schemas'
-import { Button } from '@ui/components/Button'
 import { Checkbox } from '@ui/components/Checkbox'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
 import { Select } from '@ui/components/Select'
-import dialogStyles from '../SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../DialogFormFooter'
+import dialogStyles from '../dialogForm.module.css'
 
 export interface TemplateSettingsPayload {
   title: string
@@ -136,20 +136,12 @@ export function TemplateSettingsDialog({
       size="sm"
       initialFocusRef={inputRef}
       footer={
-        <>
-          <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form={FORM_ID}
-            disabled={saveDisabled}
-          >
-            Save
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={FORM_ID}
+          submitLabel="Save"
+          submitDisabled={saveDisabled}
+          onCancel={onCancel}
+        />
       }
     >
       <form id={FORM_ID} className={dialogStyles.form} onSubmit={handleSubmit}>

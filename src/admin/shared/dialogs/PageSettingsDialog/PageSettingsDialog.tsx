@@ -6,10 +6,10 @@ import {
   pageSlugDuplicateError,
   pageSlugError,
 } from '@core/page-tree'
-import { Button } from '@ui/components/Button'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
-import dialogStyles from '../SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../DialogFormFooter'
+import dialogStyles from '../dialogForm.module.css'
 
 export interface PageSettingsPayload {
   title: string
@@ -70,20 +70,12 @@ export function PageSettingsDialog({
       size="sm"
       initialFocusRef={inputRef}
       footer={
-        <>
-          <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form={FORM_ID}
-            disabled={saveDisabled}
-          >
-            Save
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={FORM_ID}
+          submitLabel="Save"
+          submitDisabled={saveDisabled}
+          onCancel={onCancel}
+        />
       }
     >
       <form id={FORM_ID} className={dialogStyles.form} onSubmit={handleSubmit}>

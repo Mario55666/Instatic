@@ -42,33 +42,73 @@ export function isFullBundleImportSelection(
   )
 }
 
+/**
+ * A bundle document a selection can be applied to: the embedded-byte
+ * `SiteBundle` and the ZIP archive manifest share every field the selection
+ * touches, so both ride `selectBundleDocument`.
+ */
+export interface SelectableBundleDocument {
+  schemaVersion: number
+  exportedAt: string
+  sourceSiteName?: string
+  site?: unknown
+  tables: readonly { id: string }[]
+  rows: readonly SelectableBundleRow[]
+  media?: readonly { id: string }[]
+  mediaFolders?: readonly unknown[]
+  redirects?: readonly { targetRowId: string }[]
+}
+
+interface SelectableBundleRow {
+  id: string
+  tableId: string
+  slug: string
+  cells: Record<string, unknown>
+}
+
+/**
+ * Trim a bundle document down to what the selection includes: selected tables,
+ * their selected rows (with slug overrides applied), selected media, and the
+ * redirects whose target row survived.
+ *
+ * The result is unvalidated on purpose — the two bundle documents carry
+ * different media element schemas, so each caller parses the result with its
+ * own schema.
+ */
+export function selectBundleDocument(
+  document: SelectableBundleDocument,
+  selection: BundleImportSelection,
+): unknown {
+  const tablesById = new Map(selection.tables.map((entry) => [entry.tableId, entry]))
+  const slugOverrides = rowSlugOverrideMap(selection)
+  const tables = document.tables.filter((table) => tablesById.has(table.id))
+  const rows = document.rows
+    .filter((row) => rowSelected(row, tablesById.get(row.tableId)))
+    .map((row) => applyRowSlugOverride(row, slugOverrides.get(rowOverrideKey(row.tableId, row.id))))
+  const selectedRowIds = new Set(rows.map((row) => row.id))
+  const media = filterMedia(document.media, selection)
+  const redirects = selection.includeRedirects && document.redirects
+    ? document.redirects.filter((redirect) => selectedRowIds.has(redirect.targetRowId))
+    : undefined
+
+  return {
+    schemaVersion: document.schemaVersion,
+    exportedAt: document.exportedAt,
+    ...(document.sourceSiteName !== undefined ? { sourceSiteName: document.sourceSiteName } : {}),
+    ...(selection.includeSite && document.site ? { site: document.site } : {}),
+    tables,
+    rows,
+    ...(media ? { media } : {}),
+    ...(selection.includeMediaFolders && document.mediaFolders ? { mediaFolders: document.mediaFolders } : {}),
+    ...(redirects ? { redirects } : {}),
+  }
+}
+
 export function filterSiteBundleForImportSelection(
   bundle: SiteBundle,
   selection: BundleImportSelection,
 ): SiteBundle {
-  const tablesById = new Map(selection.tables.map((entry) => [entry.tableId, entry]))
-  const slugOverrides = rowSlugOverrideMap(selection)
-  const tables = bundle.tables.filter((table) => tablesById.has(table.id))
-  const rows = bundle.rows
-    .filter((row) => rowSelected(row, tablesById.get(row.tableId)))
-    .map((row) => applyRowSlugOverride(row, slugOverrides.get(rowOverrideKey(row.tableId, row.id))))
-  const selectedRowIds = new Set(rows.map((row) => row.id))
-  const media = filterMedia(bundle.media, selection)
-  const redirects = selection.includeRedirects && bundle.redirects
-    ? bundle.redirects.filter((redirect) => selectedRowIds.has(redirect.targetRowId))
-    : undefined
-
-  return parseValue(SiteBundleSchema, {
-    schemaVersion: bundle.schemaVersion,
-    exportedAt: bundle.exportedAt,
-    ...(bundle.sourceSiteName !== undefined ? { sourceSiteName: bundle.sourceSiteName } : {}),
-    ...(selection.includeSite && bundle.site ? { site: bundle.site } : {}),
-    tables,
-    rows,
-    ...(media ? { media } : {}),
-    ...(selection.includeMediaFolders && bundle.mediaFolders ? { mediaFolders: bundle.mediaFolders } : {}),
-    ...(redirects ? { redirects } : {}),
-  })
+  return parseValue(SiteBundleSchema, selectBundleDocument(bundle, selection))
 }
 
 function rowSlugOverrideMap(selection: BundleImportSelection): Map<string, string> {
@@ -82,10 +122,10 @@ function rowOverrideKey(tableId: string, rowId: string): string {
   return `${tableId}:${rowId}`
 }
 
-function applyRowSlugOverride(
-  row: SiteBundle['rows'][number],
+function applyRowSlugOverride<TRow extends SelectableBundleRow>(
+  row: TRow,
   slug: string | undefined,
-): SiteBundle['rows'][number] {
+): TRow {
   if (!slug) return row
   return {
     ...row,
@@ -97,7 +137,7 @@ function applyRowSlugOverride(
 }
 
 function rowSelected(
-  row: SiteBundle['rows'][number],
+  row: SelectableBundleRow,
   tableSelection: TableSelection | undefined,
 ): boolean {
   if (!tableSelection) return false
@@ -105,10 +145,10 @@ function rowSelected(
   return tableSelection.rowIds.includes(row.id)
 }
 
-function filterMedia(
-  media: SiteBundle['media'] | undefined,
+function filterMedia<TAsset extends { id: string }>(
+  media: readonly TAsset[] | undefined,
   selection: BundleImportSelection,
-): SiteBundle['media'] | undefined {
+): readonly TAsset[] | undefined {
   if (!selection.includeMedia || !media) return undefined
   if (selection.mediaIds === undefined) return media
   const selectedIds = new Set(selection.mediaIds)

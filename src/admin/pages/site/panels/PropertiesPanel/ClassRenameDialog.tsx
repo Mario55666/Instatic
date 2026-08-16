@@ -1,10 +1,10 @@
 /** ClassRenameDialog — modal form for renaming a selector/class. */
 
 import { useState, useRef, useEffect, useId, type FormEvent } from 'react'
-import { Button } from '@ui/components/Button'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
-import dialogStyles from '../../../../shared/dialogs/SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../../../../shared/dialogs/DialogFormFooter'
+import dialogStyles from '../../../../shared/dialogs/dialogForm.module.css'
 import { getErrorMessage } from '@core/utils/errorMessage'
 
 const CLASS_RENAME_FORM_ID = 'class-rename-form'
@@ -47,20 +47,12 @@ export function ClassRenameDialog({
       size="sm"
       initialFocusRef={inputRef}
       footer={
-        <>
-          <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form={CLASS_RENAME_FORM_ID}
-            disabled={!trimmedName}
-          >
-            Save
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={CLASS_RENAME_FORM_ID}
+          submitLabel="Save"
+          submitDisabled={!trimmedName}
+          onCancel={onCancel}
+        />
       }
     >
       <form id={CLASS_RENAME_FORM_ID} className={dialogStyles.form} onSubmit={handleSubmit}>

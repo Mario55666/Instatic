@@ -3,7 +3,8 @@ import { styleRuleSelector, type StyleRule } from '@core/page-tree'
 import { Button } from '@ui/components/Button'
 import { Dialog } from '@ui/components/Dialog'
 import { Input } from '@ui/components/Input'
-import dialogStyles from '../../../shared/dialogs/SiteCreateDialog/SiteCreateDialog.module.css'
+import { DialogFormFooter } from '../../../shared/dialogs/DialogFormFooter'
+import dialogStyles from '../../../shared/dialogs/dialogForm.module.css'
 import styles from './SelectorDialogs.module.css'
 import { getErrorMessage } from '@core/utils/errorMessage'
 
@@ -72,20 +73,12 @@ export function SelectorNameDialog({
       title={title}
       size="sm"
       footer={
-        <>
-          <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            form={SELECTOR_NAME_FORM_ID}
-            disabled={!trimmedValue}
-          >
-            {submitLabel}
-          </Button>
-        </>
+        <DialogFormFooter
+          formId={SELECTOR_NAME_FORM_ID}
+          submitLabel={submitLabel}
+          submitDisabled={!trimmedValue}
+          onCancel={onCancel}
+        />
       }
     >
       <form id={SELECTOR_NAME_FORM_ID} className={dialogStyles.form} onSubmit={handleSubmit}>
